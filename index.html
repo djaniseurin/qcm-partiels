@@ -34,11 +34,14 @@ fieldset{border:0;margin:0;padding:0}legend{padding:0;font-size:clamp(23px,4vw,3
 .opt{display:flex;gap:14px;align-items:center;min-height:62px;padding:12px 16px;margin-top:10px;border:2px solid var(--line);border-radius:16px;cursor:pointer;font-weight:500}
 .opt:hover{border-color:var(--ink)}.opt input{position:absolute;opacity:0}
 .opt span{flex:none;width:28px;height:28px;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center}.opt svg{width:18px;opacity:0}
-.opt:has(:checked){background:var(--c);border-color:var(--k);color:var(--k)}.opt:has(:checked) span{background:var(--k);border-color:var(--k)}.opt:has(:checked) svg{opacity:1}
+.opt:not(.d):has(:checked){background:var(--c);border-color:var(--k);color:var(--k)}.opt:not(.d):has(:checked) span{background:var(--k);border-color:var(--k)}.opt:has(:checked) svg{opacity:1}
+.opt.d{cursor:default;align-items:flex-start}.opt.d:hover{border-color:var(--line)}.opt.d b{display:block;font-size:14px}.opt.d:has(:checked) span{background:var(--k);border-color:var(--k)}
+.opt.y,.opt.y:hover{background:var(--okbg);color:var(--ok);border-color:var(--ok)}.opt.x,.opt.x:hover{background:var(--kobg);color:var(--ko);border-color:var(--ko)}.opt.m,.opt.m:hover{background:var(--midbg);color:var(--mid);border-color:var(--mid);border-style:dashed}
+.exp{margin-top:18px;padding:18px;border-radius:16px;background:var(--okbg);scroll-margin:90px}.exp.part{background:var(--midbg)}.exp.faux{background:var(--kobg)}.exp h3{font-size:24px;margin-bottom:6px;color:var(--ok)}.exp.part h3{color:var(--mid)}.exp.faux h3{color:var(--ko)}.exp p{font-size:18px}
 .opt:has(:focus-visible){outline:3px solid var(--ink);outline-offset:3px}
-.nav{position:sticky;bottom:0;background:var(--bg);padding-block:12px;margin-top:12px;display:flex;gap:10px}.nav button{flex:1}.nav .pri{flex:1.6}
+.nav{position:sticky;bottom:0;background:var(--bg);padding-block:12px;margin-top:12px;display:flex;gap:10px}.nav button{flex:1;padding-inline:8px}.nav .pri{flex:1.6}
 details{margin-block:14px 30px}summary{cursor:pointer;font-weight:700;padding:10px 0;min-height:44px}
-.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-block:8px 18px}.nums button{padding:0;min-height:44px;border-radius:12px;border-color:var(--line);font-size:15px}.nums .f{background:var(--c);border-color:var(--c);color:var(--k)}.nums .c{outline:3px solid var(--ink);outline-offset:1px}
+.nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;margin-block:8px 18px}.nums button{padding:0;min-height:44px;border-radius:12px;border-color:var(--line);font-size:15px}.nums .f{background:var(--c);border-color:var(--c);color:var(--k)}.nums .gj{background:var(--okbg);border-color:var(--ok);color:var(--ok)}.nums .gp{background:var(--midbg);border-color:var(--mid);color:var(--mid)}.nums .gf{background:var(--kobg);border-color:var(--ko);color:var(--ko)}.nums .c{outline:3px solid var(--ink);outline-offset:1px}
 .warn{background:var(--midbg);border-radius:16px;padding:18px;margin-top:18px}.warn .row{margin-top:12px}
 /* résultat */
 .res{background:var(--c);color:var(--k);padding-block:22px 34px}.res .in{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px 34px;align-items:center}
@@ -83,7 +86,7 @@ const note=(ok,n)=>(Math.round(ok/n*40)/2).toLocaleString('fr-FR');
 const etat=(q,a)=>!a.length?'vide':a.some(o=>o>q.nb)?'faux':a.length===q.nb?'juste':'part';
 const etats=(c,r)=>r.ids.map((id,k)=>etat(c.q[id],r.ans[k]));
 const good=(c,r)=>etats(c,r).filter(e=>e==='juste').length;
-const start=(c,ids,part)=>{ids=mix(ids);st.run[c.id]={ids,ord:ids.map(()=>mix([1,2,3,4])),ans:ids.map(()=>[]),i:0,done:false,part:!!part};ask=false;save()};
+const start=(c,ids,part)=>{ids=mix(ids);st.run[c.id]={ids,ord:ids.map(()=>mix([1,2,3,4])),ans:ids.map(()=>[]),val:ids.map(()=>0),i:0,done:false,part:!!part};ask=false;save()};
 const all=c=>c.q.map((_,i)=>i);
 const cur=()=>C.find(c=>'#'+c.id===location.hash);
 const go=id=>{if(location.hash==='#'+id)draw();else location.hash=id};
@@ -91,20 +94,24 @@ const pl=(n,s)=>n>1?s+'s':s;
 
 function home(){
  app.removeAttribute('data-s');
- app.innerHTML=`<header class="hero w"><h1>QCM de partiels</h1><p>5 matières, 40 questions chacune. Attention : une question peut avoir une ou plusieurs bonnes réponses, et rien ne te le dira.</p></header><div class="grid w">`+
+ app.innerHTML=`<header class="hero w"><h1>QCM de partiels</h1><p>5 matières, 40 questions chacune. Attention : une question peut avoir une ou plusieurs bonnes réponses, et rien ne te le dira. La correction s’affiche dès que tu valides.</p></header><div class="grid w">`+
  C.map(c=>{const r=st.run[c.id],going=r&&!r.done,n=going?r.ans.filter(a=>a.length).length:0,b=st.best[c.id];
   const info=going?`${n} ${pl(n,'réponse')} sur ${r.ids.length}, à finir`:b!=null?`Meilleure note : ${note(b,40)}/20`:'40 questions';
   const pc=going?n/r.ids.length:b!=null?b/40:0;
   return `<article class="post" data-s="${c.id}"><div><h2>${esc(c.nom)}</h2><p>${info}</p>${going||b!=null?`<div class="mini"><i style="width:${pc*100}%"></i></div>`:''}<div class="row"><button class="pri" data-open="${c.id}">${going?'Reprendre':r?'Voir ma correction':'Commencer'}</button>${r?`<button data-new="${c.id}">Recommencer</button>`:''}</div></div>${art(c.id)}</article>`}).join('')+'</div>';
 }
+const LIB=(o,nb,a)=>{const v=o<=nb,h=a.includes(o);return v?h?['y','Bonne réponse, cochée']:['m','Bonne réponse, oubliée']:h?['x','Cochée à tort']:['','']};
 function quiz(c,r){
- const n=r.ids.length,x=c.q[r.ids[r.i]].x,left=r.ans.filter(a=>!a.length).length;app.dataset.s=c.id;
+ r.val??=r.ids.map(()=>0);
+ const n=r.ids.length,Q=c.q[r.ids[r.i]],x=Q.x,a=r.ans[r.i],vu=r.val[r.i],e=etat(Q,a),left=r.ans.filter(a=>!a.length).length,last=r.i===n-1;app.dataset.s=c.id;
+ const oubli=Q.nb-a.length;
  app.innerHTML=`<header class="head n"><div><button data-home>Matières</button><b>${esc(c.nom)}</b></div><div class="mini" id="prog"><i style="width:${(n-left)/n*100}%"></i></div></header>
  <div class="n q"><div class="card"><p class="soft">Question ${r.i+1} sur ${n}</p>
- <fieldset><legend tabindex="-1">${esc(x[0])}</legend><p class="soft hint">Une ou plusieurs bonnes réponses.</p>${r.ord[r.i].map((o,k)=>`<label class="opt"><input type="checkbox" name="rep" id="rep${k}" value="${o}"${r.ans[r.i].includes(o)?' checked':''}><span>${tick}</span>${esc(x[o])}</label>`).join('')}</fieldset>
+ <fieldset${vu?' disabled':''}><legend tabindex="-1">${esc(x[0])}</legend><p class="soft hint">Une ou plusieurs bonnes réponses.</p>${r.ord[r.i].map((o,k)=>{const [q,l]=vu?LIB(o,Q.nb,a):['',''];return `<label class="opt ${vu?'d':''} ${q}"><input type="checkbox" name="rep" id="rep${k}" value="${o}"${a.includes(o)?' checked':''}><span>${tick}</span><div>${l?`<b>${l}</b>`:''}${esc(x[o])}</div></label>`}).join('')}</fieldset>
+ ${vu?`<div class="exp ${e}" id="exp" tabindex="-1"><h3>${{juste:'Juste !',part:`Presque ! Il manquait ${oubli} ${pl(oubli,'réponse')}`,faux:'Faux'}[e]}</h3><p>${esc(x[5])}</p></div>`:''}
  ${ask?`<div class="warn" role="alert"><b>${left} ${pl(left,'question')} sans réponse.</b> ${left>1?'Elles compteront comme fausses':'Elle comptera comme fausse'}.<div class="row"><button class="pri" data-blank>Y répondre</button><button data-force>Voir mon résultat</button></div></div>`:''}</div>
- <div class="nav"><button data-go="${r.i-1}"${r.i?'':' disabled'}>Précédente</button>${r.i<n-1?`<button class="pri" data-go="${r.i+1}">Suivante</button>`:`<button class="pri" data-end>Terminer</button>`}</div>
- <details${open?' open':''}><summary>Aller à une question ou terminer</summary><div class="nums">${r.ids.map((_,k)=>`<button data-go="${k}" class="${r.ans[k].length?'f':''} ${k===r.i?'c':''}" aria-label="Question ${k+1}${r.ans[k].length?', répondue':', sans réponse'}"${k===r.i?' aria-current="step"':''}>${k+1}</button>`).join('')}</div><button data-end>Terminer et voir mon résultat</button></details></div>`;
+ <div class="nav"><button data-go="${r.i-1}"${r.i?'':' disabled'}>Précédente</button>${vu?(last?'<button class="pri" data-end>Voir mon résultat</button>':`<button class="pri" data-go="${r.i+1}">Suivante</button>`):`${last?'<button data-end>Terminer</button>':`<button data-go="${r.i+1}">Passer</button>`}<button class="pri" data-val${a.length?'':' disabled'}>Valider</button>`}</div>
+ <details${open?' open':''}><summary>Aller à une question ou terminer</summary><div class="nums">${r.ids.map((id,k)=>{const y=r.val[k]&&etat(c.q[id],r.ans[k]),t=y?{juste:', juste',part:', incomplète',faux:', fausse'}[y]:r.ans[k].length?', à valider':', sans réponse';return `<button data-go="${k}" class="${y?'g'+y[0]:r.ans[k].length?'f':''} ${k===r.i?'c':''}" aria-label="Question ${k+1}${t}"${k===r.i?' aria-current="step"':''}>${k+1}</button>`}).join('')}</div><button data-end>Terminer et voir mon résultat</button></details></div>`;
 }
 function stats(c,r){
  const t=c.themes.map(t=>({...t,n:0,ok:0,ko:[]})),e=etats(c,r);
@@ -128,7 +135,7 @@ function corr(c,r){
  const e=etats(c,r),T={juste:['v','Juste'],part:['','Incomplète'],faux:['r','Fausse'],vide:['r','Sans réponse']};
  document.querySelectorAll('[data-fil]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fil===fil));
  document.getElementById('cor').innerHTML=r.ids.map((id,k)=>{const {ti,x,nb}=c.q[id],a=r.ans[k],y=e[k]==='juste';if(fil==='err'&&y||fil==='ok'&&!y)return'';
- return `<article class="ax cor"><span class="tag ${T[e[k]][0]}">${T[e[k]][1]}</span><p class="soft" style="margin:0">Question ${k+1}, ${esc(c.themes[ti].t)}</p><h3>${esc(x[0])}</h3><ul>${r.ord[k].map(o=>{const v=o<=nb,h=a.includes(o),[q,l]=v?h?['y','Bonne réponse, cochée']:['m','Bonne réponse, non cochée']:h?['x','Cochée à tort']:['',''];return `<li class="${q}">${l?`<b>${l}</b>`:''}${esc(x[o])}</li>`}).join('')}</ul><p>${esc(x[5])}</p></article>`}).join('')||'<p>Rien dans cette catégorie.</p>';
+ return `<article class="ax cor"><span class="tag ${T[e[k]][0]}">${T[e[k]][1]}</span><p class="soft" style="margin:0">Question ${k+1}, ${esc(c.themes[ti].t)}</p><h3>${esc(x[0])}</h3><ul>${r.ord[k].map(o=>{const [q,l]=LIB(o,nb,a);return `<li class="${q}">${l?`<b>${l}</b>`:''}${esc(x[o])}</li>`}).join('')}</ul><p>${esc(x[5])}</p></article>`}).join('')||'<p>Rien dans cette catégorie.</p>';
 }
 function end(c,r){
  r.done=true;ask=open=false;fil='err';const e=etats(c,r);
@@ -138,12 +145,13 @@ function end(c,r){
 const focusTop=()=>{scrollTo(0,0);app.querySelector('[tabindex="-1"]')?.focus({preventScroll:true})};
 function draw(){const c=cur();if(!c)return home();if(!st.run[c.id])start(c,all(c));const r=st.run[c.id];r.done?result(c,r):quiz(c,r)}
 app.addEventListener('change',e=>{if(e.target.name!=='rep')return;const c=cur(),r=st.run[c.id];r.ans[r.i]=[...document.querySelectorAll('[name=rep]:checked')].map(i=>+i.value);save();
- document.querySelector('#prog i').style.width=r.ans.filter(a=>a.length).length/r.ids.length*100+'%';document.querySelector('.nums .c').classList.toggle('f',r.ans[r.i].length>0)});
+ document.querySelector('#prog i').style.width=r.ans.filter(a=>a.length).length/r.ids.length*100+'%';document.querySelector('.nums .c').classList.toggle('f',r.ans[r.i].length>0);document.querySelector('[data-val]').disabled=!r.ans[r.i].length});
 app.addEventListener('toggle',e=>{if(e.target.parentElement?.classList.contains('q'))open=e.target.open},true);
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=cur(),r=c&&st.run[c.id];
  if('home' in d){go('matieres');scrollTo(0,0)}
  else if(d.open){go(d.open);scrollTo(0,0)}
  else if(d.new){const k=C.find(x=>x.id===d.new);start(k,all(k));go(k.id);scrollTo(0,0)}
+ else if('val' in d){r.val[r.i]=1;save();draw();const x=document.getElementById('exp');x.focus({preventScroll:true});x.scrollIntoView({block:'nearest'})}
  else if('go' in d){r.i=+d.go;ask=false;save();draw();focusTop()}
  else if('end' in d){if(r.ans.some(a=>!a.length)){ask=true;draw();document.querySelector('.warn').scrollIntoView({block:'center'});document.querySelector('[data-blank]').focus({preventScroll:true})}else end(c,r)}
  else if('blank' in d){r.i=r.ans.findIndex(a=>!a.length);ask=false;save();draw();focusTop()}
